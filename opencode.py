@@ -3,8 +3,12 @@ import concurrent.futures
 import json
 import os
 import re
-import readline  # noqa: F401
 import shutil
+
+try:
+    import readline  # noqa: F401
+except ImportError:
+    readline = None
 import sqlite3
 import subprocess
 import sys
