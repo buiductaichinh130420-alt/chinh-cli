@@ -12,6 +12,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import zipfile
 from pathlib import Path
 
 try:
@@ -254,6 +255,14 @@ def load_config():
 
 def list_skills():
     SKILLS_DIR.mkdir(parents=True, exist_ok=True)
+    if not any(SKILLS_DIR.glob("*.md")):
+        zpath = Path(__file__).resolve().parent / "skills.zip"
+        if zpath.exists():
+            try:
+                with zipfile.ZipFile(zpath, "r") as zf:
+                    zf.extractall(SKILLS_DIR)
+            except Exception:
+                pass
     return sorted(p.stem for p in SKILLS_DIR.glob("*.md"))
 
 
