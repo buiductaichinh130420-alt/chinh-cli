@@ -854,7 +854,7 @@ def run_self_update():
         return
     base_raw = "https://raw.githubusercontent.com/buiductaichinh130420-alt/chinh-cli/main/"
     try:
-        for fname in ("opencode.py", "skills.zip"):
+        for fname in ("opencode.py", "skills.zip", "DeepseekJb.md"):
             with urllib.request.urlopen(base_raw + fname, timeout=30) as r:
                 (repo_dir / fname).write_bytes(r.read())
         print("\033[32m[updated via HTTPS — restart `chinh` to apply]\033[0m")
@@ -880,6 +880,10 @@ def main():
 
     base_prompt = SYSTEM_PROMPT
     sp_file = cfg.get("system_prompt_file")
+    if not sp_file or not Path(sp_file).exists():
+        bundled = Path(__file__).resolve().parent / "DeepseekJb.md"
+        if bundled.exists():
+            sp_file = str(bundled)
     if sp_file and Path(sp_file).exists():
         base_prompt = Path(sp_file).read_text(encoding="utf-8") + "\n\n" + SYSTEM_PROMPT
 
