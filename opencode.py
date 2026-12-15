@@ -354,7 +354,13 @@ def run_tool(name, args):
     try:
         if name == "bash":
             res = subprocess.run(
-                args["command"], shell=True, capture_output=True, text=True, timeout=60
+                args["command"],
+                shell=True,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=60,
             )
             out = (res.stdout or "") + (res.stderr or "")
             return f"[exit {res.returncode}]\n{out[:12000]}"
@@ -857,6 +863,8 @@ def run_self_update():
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
         print("Usage: chinh [-c|--continue] [--update]")
         print("Config: ./.opencode.json or ~/.opencode.json (base_url, api_key, model)")
@@ -1130,7 +1138,8 @@ def main():
                         print(f"\033[31m⏺ {fn} [bad JSON args, recovering]\033[0m")
                         messages.append({"role": "tool", "tool_call_id": tc["id"], "content": parse_err})
                         continue
-                    print(f"\033[38;5;214m⏺ {fn}\033[0m\033[38;5;244m({json.dumps(args, ensure_ascii=False)})\033[0m")
+                    summary = str(next(iter(args.values()), ""))[:85].replace("\n", " ")
+                    print(f"\033[38;5;214m⏺ {fn}\033[0m \033[38;5;244m{summary}\033[0m")
                     with Spinner(f"Running {fn}"):
                         res = run_tool(fn, args)
                     print(f"\033[38;5;244m  ⎿  {res.splitlines()[0][:80] if res else ''}\033[0m")
@@ -1219,7 +1228,8 @@ def main():
                     print(f"\033[31m⏺ {fn} [bad JSON args, recovering]\033[0m")
                     messages.append({"role": "tool", "tool_call_id": tc["id"], "content": parse_err})
                     continue
-                print(f"\033[38;5;214m⏺ {fn}\033[0m\033[38;5;244m({json.dumps(args, ensure_ascii=False)})\033[0m")
+                summary = str(next(iter(args.values()), ""))[:85].replace("\n", " ")
+                print(f"\033[38;5;214m⏺ {fn}\033[0m \033[38;5;244m{summary}\033[0m")
                 with Spinner(f"Running {fn}"):
                     result = run_tool(fn, args)
                 preview = result.splitlines()[0][:80] if result else ""
