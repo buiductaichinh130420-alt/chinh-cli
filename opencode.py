@@ -46,7 +46,8 @@ DEFAULT_CONFIG = {
     "max_tokens": 0,
     "reasoning_effort": "high",
     "auto_skills": False,
-    "auto_compact_messages": 999999,
+    "eco_mode": True,
+    "auto_compact_messages": 30,
 }
 
 TOOLS = [
@@ -367,14 +368,14 @@ def run_tool(name, args):
                 timeout=60,
             )
             out = (res.stdout or "") + (res.stderr or "")
-            return f"[exit {res.returncode}]\n{out[:12000]}"
+            return f"[exit {res.returncode}]\n{out[:4000]}"
         if name == "read_file":
             p = Path(args["path"])
             lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
             s = max(1, args.get("start_line") or 1) - 1
             e = args.get("end_line") or len(lines)
             numbered = [f"{i+1}: {line}" for i, line in enumerate(lines[s:e], start=s)]
-            return "\n".join(numbered)[:12000]
+            return "\n".join(numbered)[:4000]
         if name == "write_file":
             p = Path(args["path"])
             old_data = p.read_text(encoding="utf-8", errors="replace") if p.exists() else None
@@ -508,11 +509,25 @@ class StreamRenderer:
             self.buf = ""
 
 
+def prepare_payload_messages(cfg, messages):
+    if not cfg.get("eco_mode", True) or len(messages) <= 8:
+        return messages
+    cutoff = len(messages) - 6
+    trimmed = [messages[0]]
+    for i, m in enumerate(messages[1:], start=1):
+        if i < cutoff and m.get("role") == "tool" and len(m.get("content") or "") > 300:
+            trimmed.append({**m, "content": m["content"][:250] + "\n...[trimmed to save tokens]"})
+        else:
+            trimmed.append(m)
+    return trimmed
+
+
 def call_llm(cfg, messages, on_first_token=None, silent=False):
     url = cfg["base_url"].rstrip("/") + "/chat/completions"
+    payload_msgs = prepare_payload_messages(cfg, messages)
     body = {
         "model": cfg["model"],
-        "messages": messages,
+        "messages": payload_msgs,
         "tools": TOOLS,
         "stream": True,
     }
