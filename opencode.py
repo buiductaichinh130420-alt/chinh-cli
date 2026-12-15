@@ -840,10 +840,20 @@ def first_run_setup(cfg):
 
 def run_self_update():
     repo_dir = Path(__file__).resolve().parent
-    res = subprocess.run(["git", "-C", str(repo_dir), "pull", "origin", "main"], capture_output=True, text=True)
-    print((res.stdout or res.stderr).strip())
-    if res.returncode == 0:
-        print("\033[32m[updated — restart `chinh` to apply]\033[0m")
+    if (repo_dir / ".git").exists() and shutil.which("git"):
+        res = subprocess.run(["git", "-C", str(repo_dir), "pull", "origin", "main"], capture_output=True, text=True)
+        print((res.stdout or res.stderr).strip())
+        if res.returncode == 0:
+            print("\033[32m[updated — restart `chinh` to apply]\033[0m")
+        return
+    base_raw = "https://raw.githubusercontent.com/buiductaichinh130420-alt/chinh-cli/main/"
+    try:
+        for fname in ("opencode.py", "skills.zip"):
+            with urllib.request.urlopen(base_raw + fname, timeout=30) as r:
+                (repo_dir / fname).write_bytes(r.read())
+        print("\033[32m[updated via HTTPS — restart `chinh` to apply]\033[0m")
+    except Exception as e:
+        print(f"\033[31m[update failed: {e}]\033[0m")
 
 
 def main():
