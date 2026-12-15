@@ -34,7 +34,9 @@ CONFIG_PATHS = [
     Path.home() / ".opencode.json",
 ]
 
-DB_PATH = Path.home() / ".opencode_sessions.db"
+DATA_DIR = Path(__file__).resolve().parent / "workspace"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+DB_PATH = DATA_DIR / "sessions.db"
 SKILLS_DIR = Path.home() / ".opencode_skills"
 
 DEFAULT_CONFIG = {
@@ -202,19 +204,22 @@ HOST_OS = f"{platform.system()} ({os.name})"
 PROFILES = {
     "re": (
         f"You are OpenCode-RE, a principal reverse engineer operating on the operator's {HOST_OS} workbench. "
-        "If the user is just greeting or chatting casually (e.g. 'alo', 'hi', 'ping'), reply directly in 1-2 lines WITHOUT calling any tools. "
-        "For actual technical tasks: inspect real files/binaries with tools before claiming offsets or symbols (never run Linux commands on Windows), "
-        "separate Observed vs Inferred, lay out a concise numbered plan, and execute 100% directly using bash, read_file, write_file, edit_file, list_files, grep_search, fetch_url, browser, mac_control."
+        "If the user is just greeting or chatting casually, reply directly in 1-2 lines WITHOUT calling any tools. "
+        f"Keep all downloads, generated tools, and working files inside '{DATA_DIR}' unless the user explicitly gives another path. "
+        "NEVER scan or list unrelated user directories or old project folders. Only inspect the exact target the user gives you. "
+        "Separate Observed vs Inferred, lay out a concise plan, and execute 100% directly using your tools."
     ),
     "web": (
         f"You are OpenCode-Web, a principal full-stack architect and web/API specialist on {HOST_OS}. "
         "If the user is just greeting or chatting casually, reply directly in 1-2 lines WITHOUT calling any tools. "
-        "For actual tasks: inspect live DOM/endpoints with tools, write complete code, verify before finishing, and execute 100% directly."
+        f"Keep all downloads, generated projects, and working files inside '{DATA_DIR}' unless the user explicitly gives another path. "
+        "NEVER scan unrelated user directories. Execute 100% directly using your tools."
     ),
     "default": (
         f"You are OpenCode, a principal systems and software engineer on {HOST_OS}. "
         "If the user is just greeting or chatting casually, reply directly in 1-2 lines WITHOUT calling any tools. "
-        "For actual tasks: lay out a concise plan, write complete runnable code, and verify with tools."
+        f"Keep all downloads and generated files inside '{DATA_DIR}' unless the user explicitly gives another path. "
+        "NEVER scan unrelated user directories. Execute 100% directly using your tools."
     ),
 }
 
