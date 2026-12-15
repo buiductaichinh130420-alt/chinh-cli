@@ -1,0 +1,7 @@
+{
+  "base_url": "https://api.openai.com/v1",
+  "api_key": "sk-your-api-key-here",
+  "model": "gpt-4o",
+  "max_tokens": 4096,
+  "auto_compact_messages": 40
+}
